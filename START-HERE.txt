@@ -1,0 +1,84 @@
+THESIS TRACKER CLASSIC | Phase 1 | Windows local preview
+
+Extract everything into a fresh folder outside your project. Start Docker Desktop
+(Linux containers) and double-click Start.cmd. Use Node 24 and Windows PowerShell
+5.1. The initial Docker build downloads dependencies and runs the tests.
+
+Enter your matching Clerk development keys (pk_test_ and sk_test_), then your
+Alpha Vantage API key at the masked prompts. Use only test accounts. The Clerk
+instance controls available sign-in methods. Enter skips an optional service.
+With Clerk skipped, the original account pages show setup guidance under the
+three roles. With Alpha Vantage skipped or unavailable, prices are withheld.
+
+Visit http://127.0.0.1:5181/ in a fresh browser window. Port 5180 is the older demo.
+For the easiest comparison use a separate browser profile from other local Clerk
+projects. Try Sign in, Create your workspace, Already have an account and the
+bottom Try the demo button. To return to the landing page, sign out of the demo,
+then use Back to overview. Demo changes expire after 20 minutes or on exit.
+
+Stop.cmd stops only tt-classic-preview. Run Configure.cmd after stopping to replace
+all saved keys and start again. Windows protects the saved settings for your user
+in %LOCALAPPDATA%\ThesisTrackerClassic\keys.dpapi. Delete that file after stopping
+to forget the keys. The launcher sends configuration through Docker stdin at startup.
+The browser receives only the Clerk publishable key. Keep local Docker access private.
+
+This build uses a separate Docker volume tt-classic-pg16 for account records.
+It does not import or overwrite your group database. Clerk test identities still
+use your chosen Clerk instance. Use the same instance for this volume.
+Prices are unadjusted daily closes. Check the date and provider. The server caches
+successful responses for six hours and failures for five minutes. Opening the demo dashboard
+checks all three symbols and can use three API requests. No auto-publishing.
+
+Profile and ticker update
+Keep your original folder. Run its Stop.cmd before running this Start.cmd.
+The local account volume and Windows user settings are reused automatically.
+Open your existing Amazon (AMZN) thesis and scroll below Research Evidence.
+For new US shares enter the optional ticker, e.g. AMZN. To update an existing
+one use Edit thesis and end the company name with (AMZN) or the new symbol.
+Use 1 to 5 letters only. Confirm you have the right company for a ticker.
+Only the symbol is submitted to the price provider. Prices depend on provider
+coverage, connectivity and your key's request allowance. The date is the close
+date. Your own dashboard shows up to three distinct recent non-archived thesis
+tickers. Demo dashboards keep their original three examples.
+
+PHASE 1 | Local testing only
+1. Stop the previous preview using its Stop.cmd. Leave its folder and Docker
+   volume in place. Extract this ZIP to a new folder and open Start.cmd.
+2. The same Windows user should see the existing settings. If unexpected key
+   prompts appear, close the window and check your Windows profile first.
+3. Wait for the eight-table backup check and browser launch. Use your existing
+   GitHub sign-in. Verify your saved thesis, name and ticker. In a private
+   window choose the demo administrator. Expect five sample accounts only.
+4. Stop.cmd closes this preview. Keep your previous build for rollback.
+
+Each cold start snapshots the eight application tables before serving traffic.
+The startup check restores all rows in a newly created temporary database,
+compares the result and drops only that temporary database. It then writes a
+Windows user-protected copy to %LOCALAPPDATA%\ThesisTrackerClassic\Backups
+and checks that it decrypts correctly. Keep backups private. They contain
+account records and research, including records later removed from the app.
+They remain until you delete them. They exclude service keys, Clerk identities
+held by Clerk, temporary demo records, and changes made after that startup.
+Stop and start again for a new snapshot. This is local recovery only. Keep
+access to the original Windows profile. Never share the backups or keys.
+
+Recovery notes for maintainers
+For a recovery rehearsal, use the same Windows user's ProtectedData.Unprotect
+with CurrentUser scope and null entropy on the .dpapi bytes. Pass the recovered
+bytes through stdin to a private file in a disposable Phase 1 container.
+With PGHOST=127.0.0.1, PGPORT=55441 and local administrator credentials, run
+node artifacts/api-server/dist/snapshot.mjs verify <private-file-path>
+inside the container from /app. This verifies a separate test restore only.
+Recovery to a live volume is intentionally manual. Preserve the original
+volume, validate in isolation, and review the restored data before switching.
+There is no destructive restore button.
+
+Local safeguards
+Account display names refresh from Clerk at profile requests, up to once per
+15 minutes per active account. A failed lookup leaves the stored name intact.
+A local cap of 20 upstream attempts per rolling 24 hours is shared by both
+workspaces and survives container restart. Cached reads use no new allowance.
+The provider may impose additional limits. Unavailable prices are withheld.
+The local API allows 160 requests, 45 writes and 16 demo role requests per
+minute per client IP. Local windows may share an IP. Wait one minute after
+a rate-limit response. This package does not deploy a public site.

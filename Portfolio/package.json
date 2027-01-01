@@ -1,0 +1,16 @@
+{
+  "name": "thesis-tracker-portfolio",
+  "version": "0.0.0",
+  "scripts": {
+    "build": "node qa/build.mjs",
+    "test": "node qa/check.mjs",
+    "start": "node artifacts/api-server/dist/serve.mjs"
+  },
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.9.10",
+    "typescript": "~5.9.3",
+    "tsx": "4.23.15"
+  },
+  "packageManager": "pnpm@10.34.11"
+}
