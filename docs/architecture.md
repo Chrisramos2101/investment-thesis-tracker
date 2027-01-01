@@ -35,8 +35,10 @@ flowchart TD
 
 ## Verification
 
+[Windows setup and backup guide](../tools/START-HERE.txt) · [Launcher and maintenance scripts](../tools/)
+
 From the repository root run `docker build --progress=plain -t tracker Portfolio`. The build checks TypeScript, bundles the app and runs tests with disposable PostgreSQL and offline provider responses.
 
 [First successful GitHub Actions run](https://github.com/Chrisramos2101/investment-thesis-tracker/actions/runs/53212910918) · [Test runner](../Portfolio/qa/check.mjs) · [Recovery and quota tests](../Portfolio/qa/phase1.test.mjs)
 
-The Windows launcher verifies the contents of the Portfolio directory. After intentional source changes, review and stage the files and run `node refresh-manifest.cjs`. Documentation in the repository root or docs directory is outside that manifest.
+The Windows launcher verifies the contents of the Portfolio directory. After intentional source changes, review and stage the files and run `node tools/refresh-manifest.cjs`. Documentation in the repository root or docs directory is outside that manifest.

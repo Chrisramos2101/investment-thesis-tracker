@@ -1,0 +1,1182 @@
+{
+ "meta": {
+  "team": "Group 7",
+  "system": "Investment Thesis Tracker",
+  "domain": "",
+  "dkey": "",
+  "platform": "web",
+  "ver": "v1.0"
+ },
+ "ctx": {
+  "what": "A web-based decision-support system that allows individual investors to create, review, and update investment theses, organize supporting research, document assumptions and risks, manage collaborator access, and maintain revision history.",
+  "who": "Individual Investors, Investment Analysts, and System Administrators.",
+  "demo": "An investor can create, review, and update an investment thesis; add supporting research; document assumptions and risks; grant another user View or Contribute access; enforce thesis-level permissions; and maintain a revision history when thesis information changes."
+ },
+ "mods": [
+  {
+   "id": "0eesgq",
+   "name": "User & Access Management",
+   "resp": "Manages user accounts, roles, permissions, authentication, and access control.",
+   "micro": false,
+   "deps": [
+    "c46x9u"
+   ]
+  },
+  {
+   "id": "c46x9u",
+   "name": "Investment Thesis Management",
+   "resp": "Manages investment theses, assumptions, risks, status, and revision history.",
+   "micro": false,
+   "deps": [
+    "0eesgq"
+   ]
+  },
+  {
+   "id": "bq2tuv",
+   "name": "Research Management",
+   "resp": "Manages supporting research evidence and links research to investment theses.",
+   "micro": false,
+   "deps": [
+    "0eesgq",
+    "c46x9u"
+   ]
+  }
+ ],
+ "roles": [
+  {
+   "id": "dsgtxp",
+   "name": "Individual Investor",
+   "can": "Creates, reviews, and updates investment theses; adds supporting research; records assumptions and risks; manages collaborator access; and reviews revision history.",
+   "never": "Must not access another investor's thesis unless explicitly granted View or Contribute permission. Must not change another user's role or system-level permissions."
+  },
+  {
+   "id": "l77knj",
+   "name": "Investment Analyst",
+   "can": "Reviews shared investment theses and contributes supporting research or analysis when granted the required permission.",
+   "never": "Must not access theses that have not been shared with them, change thesis ownership, manage system roles, or contribute research without Contribute permission."
+  },
+  {
+   "id": "vtj19h",
+   "name": "System Administrator",
+   "can": "Manages user accounts, roles, permissions, and system access.",
+   "never": "Must not modify an investor's thesis reasoning, assumptions, risks, or research as part of normal system administration."
+  }
+ ],
+ "ext": [
+  {
+   "id": "k2koro",
+   "name": "Market Data Provider",
+   "what": "Provides optional external market information that can support investment research when the integration is enabled.",
+   "mock": true
+  }
+ ],
+ "ents": [
+  {
+   "id": "qsj101",
+   "name": "Users",
+   "mod": "0eesgq",
+   "text": "UserID (PK), Username, Email, DisplayName, PasswordHash, Role, DateJoined"
+  },
+  {
+   "id": "vrlm7j",
+   "name": "InvestmentThesis",
+   "mod": "c46x9u",
+   "text": "ThesisID (PK), OwnerUserID (FK), Title, InvestmentName, Reasoning, Status, CreatedAt, UpdatedAt"
+  },
+  {
+   "id": "rztzgm",
+   "name": "ThesisPermission",
+   "mod": "0eesgq",
+   "text": "PermissionID (PK), CollaboratorUserID (FK), ThesisID (FK), AccessLevel, GrantedAt, RevokedAt"
+  },
+  {
+   "id": "izw2dy",
+   "name": "ResearchEvidence",
+   "mod": "bq2tuv",
+   "text": "EvidenceID (PK), ThesisID (FK), AddedByUserID (FK), SourceType, Title, SourceURL, Summary, DateAdded"
+  },
+  {
+   "id": "czyp31",
+   "name": "Assumption",
+   "mod": "c46x9u",
+   "text": "AssumptionID (PK), ThesisID (FK), Description, Status, CreatedAt, UpdatedAt"
+  },
+  {
+   "id": "hexxbr",
+   "name": "Risk",
+   "mod": "c46x9u",
+   "text": "RiskID (PK), ThesisID (FK), Description, Severity, Mitigation, CreatedAt, UpdatedAt"
+  },
+  {
+   "id": "voqhwf",
+   "name": "ThesisRevision",
+   "mod": "c46x9u",
+   "text": "RevisionID (PK), ThesisID (FK), ChangedByUserID (FK), ChangeSummary, ChangedAt"
+  }
+ ],
+ "seed": "3 demo user accounts: 1 Individual Investor, 1 Investment Analyst, and 1 System Administrator\n\n3 investment theses owned by the Individual Investor: 2 active theses and 1 under-review thesis\n\n2 thesis permission records: the Investment Analyst has View access to one thesis and Contribute access to another thesis\n\n5 research evidence records linked across the demo theses, including at least one source with a URL and one without a URL\n\n4 assumptions linked to the demo theses, with a mix of active and revised assumption statuses\n\n4 risks linked to the demo theses, using different severity levels and mitigation descriptions\n\n3 thesis revision records showing changes made to thesis reasoning or status over time",
+ "flows": [
+  {
+   "id": "pejkqa",
+   "name": "Create and maintain an investment thesis",
+   "stories": "US-01 (Must Have), US-02 (Must Have)",
+   "asis": true,
+   "steps": [
+    {
+     "id": "v04rw6",
+     "actor": "dsgtxp",
+     "text": "Opens the investment thesis form and enters the investment name, title, reasoning, status, assumptions, and risks.",
+     "shows": "form",
+     "ent": "InvestmentThesis"
+    },
+    {
+     "id": "95cnvt",
+     "actor": "system",
+     "text": "Validates that the required thesis information is complete.",
+     "shows": "none",
+     "ent": ""
+    },
+    {
+     "id": "un3ulg",
+     "actor": "system",
+     "text": "Saves the investment thesis, assumptions, and risks and records the investor as the thesis owner.",
+     "shows": "none",
+     "ent": ""
+    },
+    {
+     "id": "4b8vbs",
+     "actor": "dsgtxp",
+     "text": "Opens an existing thesis and reviews its reasoning, assumptions, risks, and status.",
+     "shows": "list",
+     "ent": "InvestmentThesis"
+    },
+    {
+     "id": "j7wcge",
+     "actor": "dsgtxp",
+     "text": "Updates the thesis reasoning, assumptions, risks, or status.",
+     "shows": "form",
+     "ent": "InvestmentThesis"
+    },
+    {
+     "id": "fbicyf",
+     "actor": "system",
+     "text": "Validates and saves the changes and creates a ThesisRevision record showing who made the change, what changed, and when.",
+     "shows": "none",
+     "ent": ""
+    }
+   ],
+   "excName": "Required thesis information is missing",
+   "excAt": "2",
+   "exc": [
+    {
+     "id": "c1lvqt",
+     "actor": "system",
+     "text": "Displays which required thesis information is missing and does not save the thesis.",
+     "shows": "none",
+     "ent": ""
+    },
+    {
+     "id": "tl7zfi",
+     "actor": "dsgtxp",
+     "text": "Corrects or completes the missing information.",
+     "shows": "form",
+     "ent": "InvestmentThesis"
+    },
+    {
+     "id": "mum9it",
+     "actor": "system",
+     "text": "Revalidates the information and saves the thesis when all required fields are complete.",
+     "shows": "none",
+     "ent": ""
+    }
+   ],
+   "vis": "The thesis owner can view and update the thesis. Other users can only view or contribute to the thesis when the owner has granted the required permission.",
+   "seed": "At least one existing thesis with assumptions, risks, and revision history so the review and update portion of the flow can be demonstrated."
+  },
+  {
+   "id": "geabpo",
+   "name": "Share a thesis and contribute research",
+   "stories": "US-03 (Must Have), US-04 (Must Have), US-05 (Should Have)",
+   "asis": false,
+   "steps": [
+    {
+     "id": "pr3t69",
+     "actor": "dsgtxp",
+     "text": "Opens a thesis and selects an Investment Analyst to receive Contribute access.",
+     "shows": "form",
+     "ent": "ThesisPermission"
+    },
+    {
+     "id": "i5ew8p",
+     "actor": "system",
+     "text": "Creates or updates the ThesisPermission record and records the access level and granted time.",
+     "shows": "none",
+     "ent": ""
+    },
+    {
+     "id": "t5dbyk",
+     "actor": "l77knj",
+     "text": "Opens the shared thesis and reviews the thesis information and existing research.",
+     "shows": "list",
+     "ent": "InvestmentThesis"
+    },
+    {
+     "id": "y49lal",
+     "actor": "system",
+     "text": "Checks the analyst's permission for the specific thesis and confirms that Contribute access is active.",
+     "shows": "none",
+     "ent": ""
+    },
+    {
+     "id": "outege",
+     "actor": "l77knj",
+     "text": "Adds supporting research with a source type, title, optional source URL, and summary.",
+     "shows": "form",
+     "ent": "ResearchEvidence"
+    },
+    {
+     "id": "88ckce",
+     "actor": "system",
+     "text": "Validates the research entry, assigns the analyst as the contributor, saves the ResearchEvidence record, and records the date added.",
+     "shows": "none",
+     "ent": ""
+    },
+    {
+     "id": "oia6cq",
+     "actor": "dsgtxp",
+     "text": "Reviews the research contributed by the analyst within the thesis.",
+     "shows": "list",
+     "ent": "ResearchEvidence"
+    }
+   ],
+   "excName": "Analyst does not have Contribute permission",
+   "excAt": "4",
+   "exc": [
+    {
+     "id": "9j9d57",
+     "actor": "system",
+     "text": "Denies the research contribution and does not save the research entry.",
+     "shows": "none",
+     "ent": ""
+    },
+    {
+     "id": "1ppb6l",
+     "actor": "system",
+     "text": "Displays that Contribute permission is required for the selected thesis.",
+     "shows": "none",
+     "ent": ""
+    },
+    {
+     "id": "sjchls",
+     "actor": "l77knj",
+     "text": "Returns to the thesis without being able to add or modify research.",
+     "shows": "list",
+     "ent": "InvestmentThesis"
+    }
+   ],
+   "vis": "The thesis owner can manage access. An analyst with View permission may read the shared thesis and research but cannot add or modify research. An analyst with Contribute permission may view the thesis and add supporting research. Users without an active permission cannot access the thesis.",
+   "seed": "One demo thesis owned by the Individual Investor, one Investment Analyst account, one View permission record, one Contribute permission record, and existing research so both permitted and denied access behavior can be demonstrated."
+  }
+ ],
+ "screens": [
+  {
+   "id": "mzj8lo",
+   "step": "v04rw6",
+   "flow": "pejkqa",
+   "name": "Create investment thesis",
+   "job": "Create a new investment thesis by entering the title, investment name, reasoning, status, assumptions, and risks.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "auwl51",
+     "type": "heading",
+     "label": "Create investment thesis",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "6owh2o",
+     "type": "field",
+     "label": "Title*",
+     "data": "InvestmentThesis: Title",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "kdeh0g",
+     "type": "field",
+     "label": "Investment name*",
+     "data": "InvestmentThesis: InvestmentName",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "1pkfgi",
+     "type": "field",
+     "label": "Reasoning*",
+     "data": "InvestmentThesis: Reasoning",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "dgfeiw",
+     "type": "text",
+     "label": "Briefly explain why you are considering this investment and the main reasoning behind the thesis.",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "0fs3kw",
+     "type": "select",
+     "label": "Status",
+     "data": "InvestmentThesis: Status",
+     "tgt": "qc8qz4",
+     "err": "472mrr",
+     "v": ""
+    },
+    {
+     "id": "i13jqb",
+     "type": "button",
+     "label": "Continue",
+     "data": "",
+     "tgt": "qc8qz4",
+     "err": "472mrr",
+     "v": "primary"
+    },
+    {
+     "id": "2mg1ki",
+     "type": "link",
+     "label": "Cancel",
+     "data": "",
+     "tgt": "qc8qz4",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Correct any missing or invalid information and submit the thesis again.",
+   "br": "happy",
+   "shows": "form",
+   "ent": "InvestmentThesis",
+   "actor": "dsgtxp",
+   "text": "Opens the investment thesis form and enters the investment name, title, reasoning, status, assumptions, and risks.",
+   "kind": "initial"
+  },
+  {
+   "id": "qc8qz4",
+   "step": "4b8vbs",
+   "flow": "pejkqa",
+   "name": "Investment thesis details",
+   "job": "Review an existing investment thesis, including its reasoning, assumptions, risks, status, and related information.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "x13ymy",
+     "type": "heading",
+     "label": "Investment thesis details",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "0t4xv0",
+     "type": "field",
+     "label": "Search theses",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "b79o7n",
+     "type": "select",
+     "label": "Filter by status",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "2uazxz",
+     "type": "report",
+     "label": "Title, Investment name, Reasoning, Status",
+     "data": "InvestmentThesis: Title, InvestmentName, Reasoning, Status",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "ufkc5v",
+     "type": "button",
+     "label": "Continue",
+     "data": "",
+     "tgt": "bswvl3",
+     "err": "",
+     "v": "primary"
+    },
+    {
+     "id": "ot9rt3",
+     "type": "link",
+     "label": "Back",
+     "data": "",
+     "tgt": "mzj8lo",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Return to the thesis list and choose another thesis or refresh the page.",
+   "br": "happy",
+   "shows": "list",
+   "ent": "InvestmentThesis",
+   "actor": "dsgtxp",
+   "text": "Opens an existing thesis and reviews its reasoning, assumptions, risks, and status.",
+   "kind": "step"
+  },
+  {
+   "id": "bswvl3",
+   "step": "j7wcge",
+   "flow": "pejkqa",
+   "name": "Edit investment thesis",
+   "job": "Update the thesis reasoning, assumptions, risks, or status as new information becomes available.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "th0csk",
+     "type": "heading",
+     "label": "Edit investment thesis",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "qe7tra",
+     "type": "field",
+     "label": "Title*",
+     "data": "InvestmentThesis: Title",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "hhvb8r",
+     "type": "field",
+     "label": "Investment name*",
+     "data": "InvestmentThesis: InvestmentName",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "r9fw0o",
+     "type": "field",
+     "label": "Reasoning*",
+     "data": "InvestmentThesis: Reasoning",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "14872o",
+     "type": "text",
+     "label": "Briefly explain what changed in your investment reasoning and why.",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "49uux3",
+     "type": "select",
+     "label": "Status",
+     "data": "InvestmentThesis: Status",
+     "tgt": "",
+     "err": "472mrr",
+     "v": ""
+    },
+    {
+     "id": "hjlonf",
+     "type": "button",
+     "label": "Cancel",
+     "data": "",
+     "tgt": "qc8qz4",
+     "err": "472mrr",
+     "v": "primary"
+    },
+    {
+     "id": "5r45qi",
+     "type": "link",
+     "label": "Cancel",
+     "data": "",
+     "tgt": "qc8qz4",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Correct any missing or invalid changes and try saving the thesis again.",
+   "br": "happy",
+   "shows": "form",
+   "ent": "InvestmentThesis",
+   "actor": "dsgtxp",
+   "text": "Updates the thesis reasoning, assumptions, risks, or status.",
+   "kind": "step"
+  },
+  {
+   "id": "472mrr",
+   "step": "tl7zfi",
+   "flow": "pejkqa",
+   "name": "Correct thesis information",
+   "job": "Review the validation message and correct or complete the missing thesis information.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "akdeiu",
+     "type": "heading",
+     "label": "Correct thesis information",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "5hxatq",
+     "type": "field",
+     "label": "Title*",
+     "data": "InvestmentThesis: Title",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "yttfcy",
+     "type": "field",
+     "label": "Investment name*",
+     "data": "InvestmentThesis: InvestmentName",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "b9poze",
+     "type": "field",
+     "label": "Reasoning*",
+     "data": "InvestmentThesis: Reasoning",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "hwbn1r",
+     "type": "text",
+     "label": "Review the highlighted fields and correct any missing or invalid information before trying again.",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "dyw7yo",
+     "type": "select",
+     "label": "Status",
+     "data": "InvestmentThesis: Status",
+     "tgt": "mzj8lo",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "1fm9ga",
+     "type": "button",
+     "label": "Try again",
+     "data": "",
+     "tgt": "qc8qz4",
+     "err": "472mrr",
+     "v": "primary"
+    },
+    {
+     "id": "ykmz32",
+     "type": "link",
+     "label": "Cancel",
+     "data": "",
+     "tgt": "qc8qz4",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Review the highlighted fields, complete the required information, and try again.",
+   "br": "exc",
+   "shows": "form",
+   "ent": "InvestmentThesis",
+   "actor": "dsgtxp",
+   "text": "Corrects or completes the missing information.",
+   "kind": "step"
+  },
+  {
+   "id": "eyl9b7",
+   "step": "pr3t69",
+   "flow": "geabpo",
+   "name": "Manage thesis access",
+   "job": "Select an Investment Analyst and grant View or Contribute permission to the selected thesis.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "9otcd8",
+     "type": "heading",
+     "label": "Manage thesis access",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "ga5870",
+     "type": "select",
+     "label": "Investment Analyst*",
+     "data": "ThesisPermission: CollaboratorUserID",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "8bzyjm",
+     "type": "select",
+     "label": "Access level*",
+     "data": "ThesisPermission: AccessLevel",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "x4gjbb",
+     "type": "text",
+     "label": "Choose whether the analyst can only view the thesis or can also contribute research.",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "pknxrx",
+     "type": "button",
+     "label": "Grant access",
+     "data": "",
+     "tgt": "n9q60s",
+     "err": "eyl9b7",
+     "v": "primary"
+    },
+    {
+     "id": "tjsxxt",
+     "type": "link",
+     "label": "Cancel",
+     "data": "",
+     "tgt": "qc8qz4",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Review the selected analyst and permission level, then try granting access again.",
+   "br": "happy",
+   "shows": "form",
+   "ent": "ThesisPermission",
+   "actor": "dsgtxp",
+   "text": "Opens a thesis and selects an Investment Analyst to receive Contribute access.",
+   "kind": "initial"
+  },
+  {
+   "id": "n9q60s",
+   "step": "t5dbyk",
+   "flow": "geabpo",
+   "name": "Shared thesis details",
+   "job": "Review a thesis that has been shared with the Investment Analyst, including its existing research and permitted information.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "b7neka",
+     "type": "heading",
+     "label": "Shared thesis details",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "o81mcl",
+     "type": "field",
+     "label": "Search shared theses",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "0uh58o",
+     "type": "select",
+     "label": "Filter by status",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "pgik10",
+     "type": "report",
+     "label": "Title, Investment name, Reasoning, Status",
+     "data": "InvestmentThesis: Title, InvestmentName, Reasoning, Status",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "ap5aj0",
+     "type": "button",
+     "label": "Add supporting research",
+     "data": "",
+     "tgt": "l8c8iq",
+     "err": "",
+     "v": "primary"
+    },
+    {
+     "id": "58hajy",
+     "type": "link",
+     "label": "Back",
+     "data": "",
+     "tgt": "eyl9b7",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Return to the shared thesis list or contact the thesis owner if access is unavailable.",
+   "br": "happy",
+   "shows": "list",
+   "ent": "InvestmentThesis",
+   "actor": "l77knj",
+   "text": "Opens the shared thesis and reviews the thesis information and existing research.",
+   "kind": "step"
+  },
+  {
+   "id": "l8c8iq",
+   "step": "outege",
+   "flow": "geabpo",
+   "name": "Add supporting research",
+   "job": "Add supporting research by entering the source type, title, optional source URL, and summary.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "fld645",
+     "type": "heading",
+     "label": "Add supporting research",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "vhgsek",
+     "type": "select",
+     "label": "Source type",
+     "data": "ResearchEvidence: SourceType",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "6rod2b",
+     "type": "field",
+     "label": "Title*",
+     "data": "ResearchEvidence: Title",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "iht6fd",
+     "type": "field",
+     "label": "Source URL (optional)",
+     "data": "ResearchEvidence: SourceURL",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "x4th6e",
+     "type": "field",
+     "label": "Summary*",
+     "data": "ResearchEvidence: Summary",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "nljeqa",
+     "type": "text",
+     "label": "Add a short summary of why this research matters to the investment thesis. A source URL is optional when the evidence does not come from a website.",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "h3e7cs",
+     "type": "button",
+     "label": "Add research",
+     "data": "",
+     "tgt": "eqbyjq",
+     "err": "l8c8iq",
+     "v": "primary"
+    },
+    {
+     "id": "pz23cl",
+     "type": "link",
+     "label": "Cancel",
+     "data": "",
+     "tgt": "n9q60s",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Correct any missing or invalid research information and submit the research again.",
+   "br": "happy",
+   "shows": "form",
+   "ent": "ResearchEvidence",
+   "actor": "l77knj",
+   "text": "Adds supporting research with a source type, title, optional source URL, and summary.",
+   "kind": "step"
+  },
+  {
+   "id": "eqbyjq",
+   "step": "oia6cq",
+   "flow": "geabpo",
+   "name": "Thesis research",
+   "job": "Review the supporting research and evidence connected to the selected investment thesis.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "lt0g7q",
+     "type": "heading",
+     "label": "Thesis research",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "t5nn6t",
+     "type": "field",
+     "label": "Search research",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "kzpv6w",
+     "type": "select",
+     "label": "Filter by status",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "4yzr4p",
+     "type": "report",
+     "label": "Source type, Title, Source url, Summary",
+     "data": "ResearchEvidence: SourceType, Title, SourceURL, Summary",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "v24750",
+     "type": "link",
+     "label": "Back",
+     "data": "",
+     "tgt": "n9q60s",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Return to the thesis details page or refresh the research list.",
+   "br": "happy",
+   "shows": "list",
+   "ent": "ResearchEvidence",
+   "actor": "dsgtxp",
+   "text": "Reviews the research contributed by the analyst within the thesis.",
+   "kind": "step"
+  },
+  {
+   "id": "92sgmt",
+   "step": "sjchls",
+   "flow": "geabpo",
+   "name": "Shared thesis details",
+   "job": "Return to the shared thesis after a denied contribution attempt without changing or adding research.",
+   "custom": true,
+   "blocks": [
+    {
+     "id": "6ahosl",
+     "type": "heading",
+     "label": "Shared thesis details",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "f9xwmc",
+     "type": "field",
+     "label": "Search shared theses",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "5odd6m",
+     "type": "select",
+     "label": "Filter by status",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "3e05kg",
+     "type": "report",
+     "label": "Title, Investment name, Reasoning, Status",
+     "data": "InvestmentThesis: Title, InvestmentName, Reasoning, Status",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "jjv5iv",
+     "type": "link",
+     "label": "Back",
+     "data": "",
+     "tgt": "n9q60s",
+     "err": "",
+     "v": ""
+    },
+    {
+     "id": "kz5ess",
+     "type": "text",
+     "label": "You can review this thesis and its supporting research based on the access granted by the thesis owner.",
+     "data": "",
+     "tgt": "",
+     "err": "",
+     "v": ""
+    }
+   ],
+   "errMsg": "",
+   "errNext": "Return to the shared thesis list or contact the thesis owner to request Contribute permission.",
+   "br": "exc",
+   "shows": "list",
+   "ent": "InvestmentThesis",
+   "actor": "l77knj",
+   "text": "Returns to the thesis without being able to add or modify research.",
+   "kind": "step"
+  }
+ ],
+ "sec": {
+  "rules": [
+   {
+    "id": "r86wfk",
+    "field": "Users: Username, Email, DisplayName",
+    "cls": "Confidential",
+    "read": "Individual Investor (own account only); System Administrator",
+    "write": "Individual Investor (own profile only); System Administrator"
+   },
+   {
+    "id": "crb61n",
+    "field": "Users: PasswordHash",
+    "cls": "Restricted",
+    "read": "System Administrator",
+    "write": "System Administrator"
+   },
+   {
+    "id": "b96ocx",
+    "field": "Users: Role",
+    "cls": "Internal",
+    "read": "Individual Investor (own role only); System Administrator",
+    "write": "System Administrator "
+   },
+   {
+    "id": "sbayib",
+    "field": "Users: DateJoined",
+    "cls": "Internal",
+    "read": "Individual Investor (own account only); System Administrator",
+    "write": "System automatically when the account is created"
+   },
+   {
+    "id": "ivvt1k",
+    "field": "InvestmentThesis: OwnerUserID, Title, InvestmentName, Reasoning",
+    "cls": "Confidential",
+    "read": "Individual Investor (owner); Investment Analyst with View or Contribute permission",
+    "write": "Individual Investor (owner); Investment Analyst with Contribute permission"
+   },
+   {
+    "id": "xbklhn",
+    "field": "InvestmentThesis: Status",
+    "cls": "Internal",
+    "read": "Individual Investor (owner); Investment Analyst with View or Contribute permission",
+    "write": "Individual Investor (owner)"
+   },
+   {
+    "id": "cessli",
+    "field": "ThesisPermission: CollaboratorUserID, AccessLevel",
+    "cls": "Confidential",
+    "read": "Individual Investor (thesis owner); affected Investment Analyst; System Administrator",
+    "write": "Individual Investor (thesis owner); System Administrator"
+   },
+   {
+    "id": "gz1yzg",
+    "field": "ThesisPermission: GrantedAt, RevokedAt",
+    "cls": "Internal",
+    "read": "Individual Investor (thesis owner); System Administrator",
+    "write": "System automatically when permissions are granted or revoked when permissions are granted or revoked"
+   },
+   {
+    "id": "kz7idw",
+    "field": "ResearchEvidence: AddedByUserID, SourceType, Title, SourceURL, Summary",
+    "cls": "Confidential",
+    "read": "Individual Investor (thesis owner); Investment Analyst with View or Contribute permission",
+    "write": "Individual Investor (thesis owner); Investment Analyst with Contribute permission"
+   },
+   {
+    "id": "6geqpa",
+    "field": "Assumption: Description, Status",
+    "cls": "Confidential",
+    "read": "Individual Investor (thesis owner); Investment Analyst with View or Contribute permission",
+    "write": "Individual Investor (thesis owner); Investment Analyst with Contribute permission"
+   },
+   {
+    "id": "zah8y9",
+    "field": "Risk: Description, Severity, Mitigation",
+    "cls": "Confidential",
+    "read": "Individual Investor (thesis owner); Investment Analyst with View or Contribute permission",
+    "write": "Individual Investor (thesis owner); Investment Analyst with Contribute permission"
+   },
+   {
+    "id": "ot461i",
+    "field": "ResearchEvidence: DateAdded",
+    "cls": "Internal",
+    "read": "Individual Investor (thesis owner); Investment Analyst with View or Contribute permission",
+    "write": "System automatically when research is added"
+   },
+   {
+    "id": "1u56lt",
+    "field": "ThesisRevision: ChangedByUserID, ChangeSummary, ChangedAt",
+    "cls": "Confidential",
+    "read": "Individual Investor (thesis owner); Investment Analyst when authorized to view the thesis",
+    "write": "System automatically when a thesis change is saved"
+   }
+  ],
+  "owasp": [
+   {
+    "id": "API1",
+    "name": "Broken object level authorization",
+    "sev": "High",
+    "mit": "Before returning a thesis or allowing research to be added, verify that the authenticated user owns the thesisId or has an active ThesisPermission for that thesis with the required access level. GET /theses/{thesisId} requires view permission, while POST /theses/{thesisId}/research requires contribute permission. Deny the request if the permission check fails and log unauthorized access attempts.",
+    "use": true
+   },
+   {
+    "id": "API2",
+    "name": "Broken authentication",
+    "sev": "High",
+    "mit": "Require authentication for both endpoints and validate the user's session or access token on every request. Reject expired or invalid credentials before any thesis or research data is returned. Re-check the user's current role and permissions after access changes so revoked users cannot continue using an old session.",
+    "use": true
+   },
+   {
+    "id": "API3",
+    "name": "Broken object property level authorization",
+    "sev": "High",
+    "mit": "Only allow approved research fields to be submitted to POST /theses/{thesisId}/research. Do not allow the contributor to set protected fields such as ownerId, contributorId, permission level, or other system-managed values. The system should assign the authenticated contributor automatically and reject unknown or unauthorized fields before saving the research.",
+    "use": true
+   },
+   {
+    "id": "API5",
+    "name": "Broken function level authorization",
+    "sev": "High",
+    "mit": "Before allowing POST /theses/{thesisId}/research, verify that the authenticated user has contribute permission for that specific thesis. View-only users may read authorized thesis information but must not be allowed to add or modify research. Deny the request if the required permission is missing.",
+    "use": true
+   },
+   {
+    "id": "API4",
+    "name": "Unrestricted resource consumption",
+    "sev": "Medium",
+    "mit": "Add rate limiting to both endpoints and reject requests that exceed the allowed request rate. Limit the size of research submissions to POST /theses/{thesisId}/research and reject oversized loads before processing. Monitor repeated requests so one user cannot overwhelm the application or create unnecessary usage.",
+    "use": true
+   },
+   {
+    "id": "API6",
+    "name": "Unrestricted access to sensitive business flows",
+    "sev": "Medium",
+    "mit": "Require authentication and permission checks for both endpoints, then add rate limits to prevent repeated automated access or submissions. Monitor unusual request patterns, such as repeated thesis requests or large numbers of research submissions in a short period, and temporarily block or slow requests when abuse is detected.",
+    "use": true
+   },
+   {
+    "id": "API8",
+    "name": "Security misconfiguration",
+    "sev": "Medium",
+    "mit": "Configure the security settings for both endpoints. Disable debug mode, return generic error messages that do not expose internal details, allow only required HTTP methods, restrict CORS to approved origins, and enable standard security headers.",
+    "use": true
+   },
+   {
+    "id": "API10",
+    "name": "Unsafe consumption of APIs",
+    "sev": "Medium",
+    "mit": "Validate all data received from the Market Data Provider before using or displaying it. Check that responses match the expected format and data types, reject unexpected values, and handle provider errors without passing untrusted data directly into the application.",
+    "use": true
+   },
+   {
+    "id": "API9",
+    "name": "Improper inventory management",
+    "sev": "Low",
+    "mit": "Maintain one documented list of approved production API endpoints and remove or disable any test, debug, deprecated, or undocumented routes before release. Any future API version changes should be documented, and old endpoints should be retired when they are no longer supported.",
+    "use": true
+   }
+  ],
+  "ret": [
+   "Users: Delete 1 year after the user account is closed, unless the information is needed for an active dispute or security investigation. (automated deletion on trigger)",
+   "InvestmentThesis: Delete 1 year after the user account is closed, unless the thesis is retained for an active dispute or legal requirement. (automated deletion on trigger)",
+   "ThesisPermission: Delete 1 year after the related thesis is deleted or the user account is closed, unless needed for an active access dispute or security investigation. (automated deletion on trigger)",
+   "ResearchEvidence / Assumption / Risk: Delete 1 year after the related thesis is deleted or the user's account is closed, unless retained for an active dispute or legal requirement. (automated deletion on trigger)",
+   "ThesisRevision: Delete 1 year after the related thesis is deleted or the user's account is closed, unless needed for an active dispute or security investigation. (anonymization)"
+  ],
+  "eps": [
+   "GET /theses/{thesisId}",
+   "POST /theses/{thesisId}/research"
+  ],
+  "notes": "Implement rate limiting and request-size limits, disable debug mode, use generic error messages, restrict CORS and HTTP methods, enable standard security headers, and keep only documented production endpoints enabled. PasswordHash is Restricted data and must never be displayed to any human user, including the System Administrator. It may only be processed by the authentication system and may only be updated when a password is created or changed. No administrator may directly view or edit the stored hash."
+ },
+ "dis": {},
+ "hunt": {
+  "a3": true,
+  "a2": true,
+  "a4": true,
+  "a6": true,
+  "a1": true,
+  "b3": true,
+  "b4": true,
+  "b2": true,
+  "b6": true,
+  "b5": true
+ },
+ "ui": {
+  "tags": false
+ }
+}
