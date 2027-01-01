@@ -1,6 +1,6 @@
 param([switch]$Configure)
 $ErrorActionPreference='Stop'
-Set-Location -LiteralPath (Join-Path $PSScriptRoot 'Portfolio')
+Set-Location -LiteralPath (Join-Path $PSScriptRoot '..\Portfolio')
 if ([int](node -p "process.versions.node.split('.')[0]") -lt 20) { throw 'Install Node 24 LTS before continuing.' }
 node ..\verify.cjs
 if ($LASTEXITCODE) { throw 'Package verification failed. Extract a fresh copy.' }

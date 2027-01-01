@@ -1,6 +1,6 @@
 THESIS TRACKER CLASSIC | Phase 1 | Windows local preview
 
-Extract everything into a fresh folder outside your project. Start Docker Desktop
+Keep the full repository intact and open the tools folder. Start Docker Desktop
 (Linux containers) and double-click Start.cmd. Use Node 24 and Windows PowerShell
 5.1. The initial Docker build downloads dependencies and runs the tests.
 

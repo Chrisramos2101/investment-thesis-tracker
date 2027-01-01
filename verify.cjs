@@ -1,5 +1,5 @@
 const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
-const files=JSON.parse(fs.readFileSync(path.join(__dirname,'manifest.json'),'utf8'));
+const files=JSON.parse(fs.readFileSync(path.join(__dirname,'tools/manifest.json'),'utf8'));
 const root=path.join(__dirname,'Portfolio');
 function walk(dir=''){
  for(const item of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){

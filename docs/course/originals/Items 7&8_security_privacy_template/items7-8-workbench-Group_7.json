@@ -1,0 +1,351 @@
+{
+ "meta": {
+  "dkey": "",
+  "team": "Group 7",
+  "domain": "Investment Thesis Tracker",
+  "c4": "v1.0",
+  "ver": "v1.2"
+ },
+ "eps": [
+  {
+   "id": "rkhkzf",
+   "text": "GET /theses/{thesisId}"
+  },
+  {
+   "id": "lr4nmy",
+   "text": "POST /theses/{thesisId}/research"
+  }
+ ],
+ "A": {
+  "API1": {
+   "app": "yes",
+   "eps": [
+    "rkhkzf",
+    "lr4nmy"
+   ],
+   "other": "",
+   "naWhy": "",
+   "sev": "High",
+   "mit": "Before returning a thesis or allowing research to be added, verify that the authenticated user owns the thesisId or has an active ThesisPermission for that thesis with the required access level. GET /theses/{thesisId} requires view permission, while POST /theses/{thesisId}/research requires contribute permission. Deny the request if the permission check fails and log unauthorized access attempts.",
+   "cov": "Partially specified",
+   "trace": "US-03 AC1-AC3; US-04 AC1-AC3; US-07 AC1-AC3; C4 checkPermission(userId, thesisId, action)"
+  },
+  "API2": {
+   "app": "yes",
+   "eps": [
+    "rkhkzf",
+    "lr4nmy"
+   ],
+   "other": "",
+   "naWhy": "",
+   "sev": "High",
+   "mit": "Require authentication for both endpoints and validate the user's session or access token on every request. Reject expired or invalid credentials before any thesis or research data is returned. Re-check the user's current role and permissions after access changes so revoked users cannot continue using an old session.",
+   "cov": "Partially specified",
+   "trace": "US-04 AC1-AC3; US-07 AC1-AC3"
+  },
+  "API3": {
+   "app": "yes",
+   "eps": [
+    "lr4nmy"
+   ],
+   "other": "",
+   "naWhy": "",
+   "sev": "High",
+   "mit": "Only allow approved research fields to be submitted to POST /theses/{thesisId}/research. Do not allow the contributor to set protected fields such as ownerId, contributorId, permission level, or other system-managed values. The system should assign the authenticated contributor automatically and reject unknown or unauthorized fields before saving the research.",
+   "cov": "Partially specified",
+   "trace": "US-05 AC1-AC3; US-08 AC1-AC3"
+  },
+  "API4": {
+   "app": "yes",
+   "eps": [
+    "rkhkzf",
+    "lr4nmy"
+   ],
+   "other": "",
+   "naWhy": "",
+   "sev": "Medium",
+   "mit": "Add rate limiting to both endpoints and reject requests that exceed the allowed request rate. Limit the size of research submissions to POST /theses/{thesisId}/research and reject oversized loads before processing. Monitor repeated requests so one user cannot overwhelm the application or create unnecessary usage.",
+   "cov": "Not yet specified",
+   "trace": "Need to add: API rate limiting and request-size requirements"
+  },
+  "API5": {
+   "app": "yes",
+   "eps": [
+    "rkhkzf",
+    "lr4nmy"
+   ],
+   "other": "",
+   "naWhy": "",
+   "sev": "High",
+   "mit": "Before allowing POST /theses/{thesisId}/research, verify that the authenticated user has contribute permission for that specific thesis. View-only users may read authorized thesis information but must not be allowed to add or modify research. Deny the request if the required permission is missing.",
+   "cov": "Fully specified",
+   "trace": "US-03 AC1-AC3; US-04 AC1-AC3; US-05 AC1-AC3"
+  },
+  "API6": {
+   "app": "yes",
+   "eps": [
+    "rkhkzf",
+    "lr4nmy"
+   ],
+   "other": "",
+   "naWhy": "",
+   "sev": "Medium",
+   "mit": "Require authentication and permission checks for both endpoints, then add rate limits to prevent repeated automated access or submissions. Monitor unusual request patterns, such as repeated thesis requests or large numbers of research submissions in a short period, and temporarily block or slow requests when abuse is detected.",
+   "cov": "Partially specified",
+   "trace": "US-03 AC1-AC3; US-04 AC1-AC3; US-05 AC1-AC3"
+  },
+  "API7": {
+   "app": "no",
+   "eps": [],
+   "other": "",
+   "naWhy": "POST /theses/{thesisId}/research may accept a user-provided SourceURL as research metadata, but the application does not make a server-side request to that URL. The URL is validated and stored as a reference link, and navigation occurs only in the user's browser if the link is clicked. The Market Data Provider integration uses a fixed server-configured API endpoint rather than a user-supplied destination.",
+   "sev": "",
+   "mit": "",
+   "cov": "Not applicable",
+   "trace": ""
+  },
+  "API8": {
+   "app": "yes",
+   "eps": [
+    "rkhkzf",
+    "lr4nmy"
+   ],
+   "other": "",
+   "naWhy": "",
+   "sev": "Medium",
+   "mit": "Configure the security settings for both endpoints. Disable debug mode, return generic error messages that do not expose internal details, allow only required HTTP methods, restrict CORS to approved origins, and enable standard security headers. ",
+   "cov": "Not yet specified",
+   "trace": "Need to add: Security configuration requirements"
+  },
+  "API9": {
+   "app": "yes",
+   "eps": [
+    "rkhkzf",
+    "lr4nmy"
+   ],
+   "other": "",
+   "naWhy": "",
+   "sev": "Low",
+   "mit": "Maintain one documented list of approved production API endpoints and remove or disable any test, debug, deprecated, or undocumented routes before release. Any future API version changes should be documented, and old endpoints should be retired when they are no longer supported.",
+   "cov": "Not yet specified",
+   "trace": "Need to add: API inventory and endpoint versioning requirements"
+  },
+  "API10": {
+   "app": "yes",
+   "eps": [],
+   "other": "Market Data Provider integration",
+   "naWhy": "",
+   "sev": "Medium",
+   "mit": "Validate all data received from the Market Data Provider before using or displaying it. Check that responses match the expected format and data types, reject unexpected values, and handle provider errors without passing untrusted data directly into the application. ",
+   "cov": "Partially specified",
+   "trace": "US-09 AC1-AC3"
+  }
+ },
+ "B": [
+  {
+   "id": "lfr9fw",
+   "field": "Users: Username, Email, DisplayName",
+   "purpose": "Identify the user, account login email, and display the user's name within the Investment Thesis Tracker.",
+   "basis": "Contract",
+   "cls": "Confidential",
+   "ret": "Delete 1 year after the user account is closed, unless the information is needed for an active dispute or legal requirement.",
+   "access": "Read: account owner and System Administrator. Write: account owner for profile information; System Administrator for account management.",
+   "breach": "Exposure could reveal the user's identity and contact information, leading to an unwanted contact, phishing, or loss of privacy.",
+   "open": false
+  },
+  {
+   "id": "ifu10c",
+   "field": "Users: PasswordHash",
+   "purpose": "Authenticate the user securely without storing the user's actual password.",
+   "basis": "Contract",
+   "cls": "Restricted",
+   "ret": "Delete 1 year after the user account is closed, after any required backup retention period expires.",
+   "access": "Read: authentication system only. Write: authentication system when the password is created or changed. Not displayed to users or administrators.",
+   "breach": "Exposure of password hashes could enable password-cracking attempts and unauthorized access to the user's account and private investment information.",
+   "open": false
+  },
+  {
+   "id": "lufmjd",
+   "field": "Users: Role",
+   "purpose": "Determine what system functions and information the user is allowed to access based on their assigned role.",
+   "basis": "Legitimate interests",
+   "cls": "Internal",
+   "ret": "Delete 1 year after the user account is closed, unless the information is needed for an active dispute or security investigation.",
+   "access": "Read: account owner and System Administrator. Write: System Administrator only.",
+   "breach": "Exposure could reveal the user's system privileges and make the account a more attractive target for unauthorized access attempts.",
+   "open": false
+  },
+  {
+   "id": "qbouf9",
+   "field": "Users: DateJoined",
+   "purpose": "Record when the user's account was created so the system can support account administration and security review.",
+   "basis": "Legitimate interests",
+   "cls": "Internal",
+   "ret": "Delete 1 year after the user account is closed, unless the information is needed for an active dispute or security investigation.",
+   "access": "Read: account owner and System Administrator. Write: system automatically when the account is created.",
+   "breach": "Exposure could reveal when the user joined the system but would normally cause limited harm by itself.",
+   "open": false
+  },
+  {
+   "id": "6w37nn",
+   "field": "InvestmentThesis: OwnerUserID, Title, InvestmentName, Reasoning",
+   "purpose": "Identify the owner of the thesis and store the investment name, title, and reasoning so the investor can document and review their investment decision.",
+   "basis": "Contract",
+   "cls": "Confidential",
+   "ret": "Delete 1 year after the user account is closed, unless the thesis is retained for an active dispute or legal requirement.",
+   "access": "Read: thesis owner and users with view or contribute permission. Write: thesis owner; authorized contributors only where permitted.",
+   "breach": "Exposure could reveal the investor's identity, private investment ideas, reasoning, and strategy, which could cause financial or privacy harm.",
+   "open": false
+  },
+  {
+   "id": "xovt17",
+   "field": "InvestmentThesis: Status",
+   "purpose": "Track whether the investment thesis is active, under review, or no longer being followed so the investor can organize and manage their theses over time.",
+   "basis": "Contract",
+   "cls": "Internal",
+   "ret": "Delete 1 year after the user account is closed, unless the thesis is retained for an active dispute or legal requirement.",
+   "access": "Read: thesis owner and users with permission to view the thesis. Write: thesis owner only.",
+   "breach": "Exposure could reveal the state of the investor's private investment activity and disclose investment behavior.",
+   "open": false
+  },
+  {
+   "id": "prqhph",
+   "field": "ThesisPermission: CollaboratorUserID, AccessLevel",
+   "purpose": "Identify which collaborator has access to a thesis and whether that person has view or contribute permission.",
+   "basis": "Legitimate interests",
+   "cls": "Confidential",
+   "ret": "Delete 1 year after the related thesis is deleted or the user account is closed, unless needed for an active access dispute or security investigation.",
+   "access": "Read: thesis owner, affected collaborator, and System Administrator. Write: thesis owner and System Administrator.",
+   "breach": "Exposure could reveal private collaboration relationships and permission levels and could help an attacker target users with greater access.",
+   "open": false
+  },
+  {
+   "id": "5c07gw",
+   "field": "ThesisPermission: GrantedAt, RevokedAt",
+   "purpose": "Record when thesis access was granted or revoked so permission changes can be reviewed and enforced.",
+   "basis": "Legitimate interests",
+   "cls": "Internal",
+   "ret": "Delete 1 year after the related thesis is deleted or the user account is closed, unless needed for a security investigation.",
+   "access": "Read: thesis owner and System Administrator. Write: system when permissions are granted or revoked.",
+   "breach": "Exposure could reveal a user's collaboration and access history but would normally cause limited harm by itself.",
+   "open": false
+  },
+  {
+   "id": "i9zpfu",
+   "field": "ResearchEvidence: AddedByUserID, SourceType, Title, SourceURL, Summary",
+   "purpose": "Store research contributed to an investment thesis and identify who contributed it so the investor can review supporting evidence and analysis.",
+   "basis": "Contract",
+   "cls": "Confidential",
+   "ret": "Delete 1 year after the related thesis is deleted or the user's account is closed, unless retained for an active dispute or legal requirement.",
+   "access": "Read: thesis owner and users with permission to view the thesis. Write: thesis owner and users with contribute permission.",
+   "breach": "Exposure could reveal private investment research, sources, contributor activity, and investment strategy.",
+   "open": false
+  },
+  {
+   "id": "zx19gh",
+   "field": "Assumption: Description, Status",
+   "purpose": "Record the assumptions behind an investment thesis so the investor can evaluate and update their investment reasoning.",
+   "basis": "Contract",
+   "cls": "Confidential",
+   "ret": "Delete 1 year after the related thesis is deleted or the user's account is closed, unless retained for an active dispute or legal requirement.",
+   "access": "Read: thesis owner and users with permission to view the thesis. Write: thesis owner and authorized contributors where permitted.",
+   "breach": "Exposure could reveal the investor's private assumptions, reasoning, and investment strategy.",
+   "open": false
+  },
+  {
+   "id": "8gaojb",
+   "field": "Risk: Description, Severity, Mitigation",
+   "purpose": "Record the risks behind an investment thesis so the investor can evaluate severity, mitigation, and overall investment reasoning.",
+   "basis": "Contract",
+   "cls": "Confidential",
+   "ret": "Delete 1 year after the related thesis is deleted or the user's account is closed, unless retained for an active dispute or legal requirement.",
+   "access": "Read: thesis owner and users with permission to view the thesis. Write: thesis owner and authorized contributors where permitted.",
+   "breach": "Exposure could reveal the investor's perceived risks, mitigation plans, private reasoning, and investment strategy.",
+   "open": false
+  },
+  {
+   "id": "m46slx",
+   "field": "ResearchEvidence: DateAdded",
+   "purpose": "Record when research was added so supporting evidence can be organized and reviewed chronologically.",
+   "basis": "Legitimate interests",
+   "cls": "Internal",
+   "ret": "Delete when the related research evidence is deleted.",
+   "access": "Read: thesis owner and users with permission to view the research. Write: system automatically when research is added.",
+   "breach": "Exposure could reveal when a user performed research activity but would normally cause limited harm by itself.",
+   "open": false
+  },
+  {
+   "id": "c2qfy9",
+   "field": "ThesisRevision: ChangedByUserID, ChangeSummary, ChangedAt",
+   "purpose": "Record who changed an investment thesis, what changed, and when so the investor can review the history of their investment reasoning.",
+   "basis": "Legitimate interests",
+   "cls": "Confidential",
+   "ret": "Delete 1 year after the related thesis is deleted or the user's account is closed, unless needed for an active dispute or security investigation.",
+   "access": "Read: thesis owner and users authorized to view thesis history. Write: system automatically when a thesis change is saved.",
+   "breach": "Exposure could reveal a user's activity history and how their private investment reasoning changed over time.",
+   "open": true
+  }
+ ],
+ "min": [
+  {
+   "id": "mm1j8r",
+   "orig": "Users: DisplayName collected as a separate profile field",
+   "rev": "Use Username as the default display identifier and make DisplayName optional",
+   "why": "A separate display name is not required for the thesis-tracking functions. Making it optional reduces the amount of personal profile information the system requires while still allowing users to identify themselves in collaboration features."
+  },
+  {
+   "id": "yolwqt",
+   "orig": "ResearchEvidence: SourceURL stored for every research entry",
+   "rev": "Make SourceURL optional and require only a title and summary when a URL is not needed",
+   "why": "Not every piece of research comes from a web source. Making the URL optional avoids collecting unnecessary browsing/source information while still preserving the evidence needed for the thesis."
+  },
+  {
+   "id": "d3buwb",
+   "orig": "ThesisRevision: ChangedByUserID retained with every revision indefinitely",
+   "rev": "Keep ChangedByUserID only for the defined revision-history retention period, then delete or anonymize it",
+   "why": "The identity of who made a change is useful for accountability, but it does not need to be linked to a person forever. Limiting retention reduces long-term personal activity tracking while preserving useful revision history."
+  }
+ ],
+ "ret": [
+  {
+   "id": "hkmvq4",
+   "cat": "Users",
+   "period": "\tDelete 1 year after the user account is closed, unless the information is needed for an active dispute or security investigation.",
+   "basis": "Privacy storage-limitation principle; delete personal data when no longer needed for its stated purpose",
+   "mech": "Automated deletion on trigger",
+   "who": ""
+  },
+  {
+   "id": "4ol2tb",
+   "cat": "InvestmentThesis",
+   "period": "Delete 1 year after the user account is closed, unless the thesis is retained for an active dispute or legal requirement.",
+   "basis": "Privacy storage-limitation principle; delete personal data when no longer needed for its stated purpose",
+   "mech": "Automated deletion on trigger",
+   "who": ""
+  },
+  {
+   "id": "chckou",
+   "cat": "ThesisPermission",
+   "period": "Delete 1 year after the related thesis is deleted or the user account is closed, unless needed for an active access dispute or security investigation.",
+   "basis": "Privacy storage-limitation principle; delete personal data when no longer needed for its stated purpose",
+   "mech": "Automated deletion on trigger",
+   "who": ""
+  },
+  {
+   "id": "938vqj",
+   "cat": "ResearchEvidence / Assumption / Risk",
+   "period": "Delete 1 year after the related thesis is deleted or the user's account is closed, unless retained for an active dispute or legal requirement.",
+   "basis": "Privacy storage-limitation principle; delete personal data when no longer needed for its stated purpose",
+   "mech": "Automated deletion on trigger",
+   "who": ""
+  },
+  {
+   "id": "ushyo2",
+   "cat": "ThesisRevision",
+   "period": "Delete 1 year after the related thesis is deleted or the user's account is closed, unless needed for an active dispute or security investigation.",
+   "basis": "Privacy storage-limitation principle; delete personal data when no longer needed for its stated purpose",
+   "mech": "Anonymization",
+   "who": ""
+  }
+ ]
+}
