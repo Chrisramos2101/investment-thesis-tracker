@@ -6,8 +6,6 @@
 
 ![Investor dashboard with three theses and simulated daily closes for MSFT, CRM and NOW](docs/images/investor.png)
 
-*The walkthrough uses fictional accounts and simulated prices. The application supports optional Alpha Vantage daily closing prices.*
-
 ## One decision, three roles
 
 Clara expects customers to expand their use of ServiceNow. Theo finds evidence that its customer count has grown. Does that mean existing customers are using more of the product?
